@@ -123,6 +123,19 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--panel);color:var(--ink);font:700 13px "Red Hat Text";padding:8px 12px;min-height:40px;cursor:pointer}.seg button.on{background:var(--ox);color:#fff}
 .lchart{width:100%;height:auto;display:block}
 .lleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;margin-top:6px}.lleg span{display:inline-flex;align-items:center;gap:5px}.lleg i{width:14px;height:4px;border-radius:2px;display:inline-block}
+
+.emb{border-top:5px solid #0b8f6a;background:linear-gradient(180deg,light-dark(#effaf4,#0e2a22),var(--panel) 220px)}
+.emb .lead{border-left-color:#0b8f6a}
+.embh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.embh .logo{width:44px;height:44px;border-radius:12px;background:#0b8f6a;display:grid;place-items:center;color:#fff;font:800 20px "Red Hat Display"}
+.ecrops{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0 14px}
+.ecr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);border-top:4px solid}
+.ecr .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ecr .h b{font:800 16px "Red Hat Display"}.ecr .h span{font:800 20px "Red Hat Display"}
+.ecr .m{font-size:12px;color:var(--sub);margin:2px 0 6px}.ecr ul{margin:0;padding-left:16px;font-size:12.8px}.ecr li{margin:2px 0}
+.mx{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+.mx>div{padding:8px 10px;border-bottom:1px solid var(--line)}.mx>div:nth-last-child(-n+2){border-bottom:0}.mx .lt{font-weight:700;color:#fff}
+@media(max-width:600px){.mx{grid-template-columns:minmax(0,1fr)}}
+.inst{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.inst div{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:12.8px}.inst b{display:block;font-size:13.5px;color:#0b6b50}
+.backbtn{background:var(--ox);color:#fff;border-color:var(--ox)}.backbtn:hover{background:var(--mg);border-color:var(--mg)}
 @media(prefers-reduced-motion:no-preference){.r .tr i{transition:width .5s ease}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header class="top">
@@ -189,7 +202,7 @@ load().then(({E,C,G,T,S})=>{
    <div class="card"><h2>20 cidades com mais votos</h2><p class="muted">Votos no município e % da votação total do deputado. Clique numa cidade para ver todos os dados dela.</p><div class="rows" id="depBars">${bars}</div></div></div>
    <div class="grid2"><div class="card"><h3>Mapa da votação por município</h3><p class="muted">Cor graduada pelo volume de votos (classes por quantis); contornos = Territórios de Identidade. Clique num município.</p><div id="depMap">${munMap(Object.fromEntries(m),city)}</div></div>
    <div class="card"><h3>Votação pelos 5 principais Territórios de Identidade</h3><div class="rows" id="depTer">${tops.map(([k,v],i)=>`<div class="r${i===0?' top1':''}" data-t="${k}" role="button" tabindex="0"><span class="nm">${k} · ${esc(TI[k])}</span><span class="tr"><i style="width:${(100*v/tops[0][1]).toFixed(1)}%"></i></span><span class="v">${fmt(v)}</span><span class="p">${pct(v,d.tot)}</span></div>`).join('')}</div><div style="margin-top:8px">${terMap(tv,null,tops.map(x=>x[0]))}</div><p class="muted">Todos os 27 territórios graduados pelo volume de votos; os 5 principais em destaque (número em branco, contorno preto).</p></div></div>
-   ${depExec(n,top,tops)}<div id="depCity" class="anchor"></div>`;
+   ${depExec(n,top,tops)}${embrapaCard(n,top,tops)}<div id="depCity" class="anchor"></div>`;
  }
 
  const P=['#0b8f6a','#2a6fdb','#e0115f','#f2a20c','#7b3fc4','#00a3a3','#c2410c','#8a9bb8'];
@@ -405,6 +418,56 @@ load().then(({E,C,G,T,S})=>{
  function bindEvo(root){root.querySelectorAll('.evo').forEach(box=>{const s=serOf(box.dataset.key,box.dataset.kind);const st={top:{m:'q',mode:'abs'},foc:{m:'q',mode:'abs'}};const draw=id=>{box.querySelector(`[data-out="${id}"]`).innerHTML=lineChart(s,id==='top'?topCrops(s):FOCUS,st[id].m,st[id].mode)};
   box.querySelectorAll('select[data-evo]').forEach(x=>x.onchange=()=>{st[x.dataset.evo].m=x.value;draw(x.dataset.evo)});
   box.querySelectorAll('[data-seg] button').forEach(b=>b.onclick=()=>{const id=b.parentNode.dataset.seg;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));st[id].mode=b.dataset.m;draw(id)})})}
+
+ const EMB=[
+  ['Mandioca',['Mandioca'],'#8d6e3f',['Cultivares BRS de mandioca de mesa e indústria, inclusive tolerantes à seca','Manivas-semente sadias e sistemas de multiplicação rápida','Mecanização do plantio e colheita, manejo de plantas daninhas','Casas de farinha e fecularias: boas práticas, rendimento e aproveitamento da manipueira e cascas']],
+  ['Citros',['Laranja','Limão','Tangerina'],'#f2a20c',['Copas e porta-enxertos BRS e diversificação varietal','Mudas certificadas em viveiro telado e manejo do HLB/greening','Irrigação, adubação e manejo do pomar','Processamento de suco e polpa, pós-colheita']],
+  ['Banana',['Banana (cacho)'],'#c9a400',['Cultivares BRS resistentes a sigatoka e fusariose (ex.: BRS Princesa, BRS Platina)','Mudas micropropagadas e limpeza clonal','Irrigação, fertirrigação e nutrição','Pós-colheita, climatização e aproveitamento de resíduos (fibra, farinha de banana verde)']],
+  ['Mamão',['Mamão'],'#e8700a',['Cultivares e híbridos BRS','Manejo de viroses e antracnose (manejo integrado)','Irrigação e nutrição','Padronização, embalagem e pós-colheita para mercados distantes']],
+  ['Abacaxi',['Abacaxi'],'#5d7f2a',['Cultivares resistentes à fusariose (ex.: BRS Imperial, BRS Vitória)','Mudas sadias e indução floral','Manejo de solo, adubação e irrigação','Agroindústria (polpa, desidratado) e uso de resíduos']],
+  ['Cacau',['Cacau (em amêndoa)'],'#6d4c41',['Sistemas agroflorestais (cabruca e consórcios com fruteiras)','Clones produtivos e manejo da vassoura-de-bruxa','Pós-colheita e qualidade da amêndoa (fermentação e secagem)','Bioeconomia: chocolate de origem e aproveitamento da casca']],
+  ['Maracujá e outras frutas',['Maracujá','Manga','Acerola','Goiaba','Coco-da-baía'],'#7b3fc4',['Cultivares BRS de maracujá e mudas sadias (vírus do endurecimento)','Polinização, irrigação e fertirrigação','Manejo integrado de pragas e doenças','Polpas, sucos e agroindústria familiar']]];
+ const EMBT={'ATER e assistência técnica':'Transferência de tecnologia: Unidades de Referência Tecnológica (URTs), dias de campo, capacitação de técnicos e agentes multiplicadores',
+  'Segurança hídrica e irrigação':'Irrigação e fertirrigação, manejo de água, sistemas de produção para o semiárido e cultivares tolerantes à seca',
+  'Estradas e escoamento':'Pós-colheita e logística: perdas, embalagem e cadeia do frio para frutas perecíveis',
+  'Produtividade e inovação':'Melhoramento genético (cultivares BRS), mudas e manivas sadias, solos e adubação, agricultura digital (zoneamento, sensores, apps)',
+  'Agroindústria e qualificação':'Agroindústria familiar: casas de farinha, polpas e doces, boas práticas e rotulagem; capacitação',
+  'Comercialização e mercados':'Qualidade e padronização, pós-colheita, certificação e apoio a compras públicas (PAA/PNAE)',
+  'Diversificação e gestão de risco':'Diversificação com fruteiras e mandioca, sistemas agroflorestais, ZARC e gestão de risco',
+  'Competitividade das cadeias':'Sistemas de produção atualizados, custo de produção e indicadores de eficiência',
+  'Sucessão rural e juventude':'Formação de jovens, inovação e agricultura digital para atrair a juventude rural',
+  'Cooperativismo':'Apoio técnico a cooperativas: processamento, bioeconomia e aproveitamento de resíduos'};
+ function embrapaCard(n,top,tops){
+  const d=byN[n], cs=top.map(x=>x[0]), vt=top.reduce((a,x)=>a+x[1],0), vm=Object.fromEntries(top);
+  const rowsOf=c=>(C[c]?.culturas||[]).map(r=>({n:r[0],v:valNum(r[3]),pr:num(r[6]),p:num(r[4])}));
+  let totAll=0;cs.forEach(c=>rowsOf(c).forEach(r=>{if(!/Total/.test(r.n))totAll+=r.v}));
+  const G=EMB.map(([g,list,col,offer])=>{let v=0,cities=[],prs=[];cs.forEach(c=>{let cv=0;rowsOf(c).forEach(r=>{if(list.includes(r.n)){v+=r.v;cv+=r.v;if(r.pr!=null&&!isNaN(r.pr))prs.push(r.pr)}});if(cv>0)cities.push([c,cv])});cities.sort((a,b)=>b[1]-a[1]);const pr=prs.length?prs.reduce((a,b)=>a+b,0)/prs.length:null;return {g,col,offer,v,cities,pr}}).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const ev=G.reduce((a,x)=>a+x.v,0);
+  const t5=crops(tops.flatMap(([k])=>T[k].mem)),t5t=t5.reduce((a,x)=>a+x[1],0)||1;
+  const t5e=EMB.map(([g,list])=>[g,t5.filter(([k])=>list.map(cname).includes(k)).reduce((a,x)=>a+x[1],0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const sc=TEMAS.map(tm=>{const hit=top.filter(([c])=>temasDe(c).includes(tm));return [tm,hit.reduce((a,x)=>a+x[1],0),hit.map(x=>x[0])]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const g1=G[0],g2=G[1];
+  const lead=`Nas 20 cidades mais votadas por ${esc(title(d.u))}, as culturas do portfólio da <b>Embrapa Mandioca e Fruticultura</b> somam <b>${pct(ev,totAll,0)}</b> do valor da produção agrícola${G.length?`, lideradas por <b>${esc(g1.g)}</b> (${pct(g1.v,totAll,0)}, em ${g1.cities.length} cidades)${g2?` e <b>${esc(g2.g)}</b> (${pct(g2.v,totAll,0)})`:''}`:''}. ${t5e.length?`Nos 5 territórios, o portfólio responde por ${pct(t5e.reduce((a,x)=>a+x[1],0),t5t,0)} do valor. `:''}${sc.length?`As lacunas dominantes (${esc(sc[0][0][1])}${sc[1]?', '+esc(sc[1][0][1]):''}) casam com as linhas de pesquisa e transferência da Unidade, o que dá base técnica para emendas com entrega mensurável.`:''}`;
+  const tiles=G.map(x=>`<div class="ecr" style="border-top-color:${x.col}"><div class="h"><b>${esc(x.g)}</b><span style="color:${x.col}">${100*x.v/totAll<0.5?'<1%':pct(x.v,totAll,0)}</span></div><div class="m">do valor agrícola das 20 cidades · ${x.cities.length} ${x.cities.length===1?'cidade':'cidades'}${x.pr!=null?` · produtividade média ${nf(x.pr,0)}% do Brasil${x.pr<80?' <b style="color:#c62828">(hiato)</b>':''}`:''}</div><div class="m"><b>Onde:</b> ${esc(x.cities.slice(0,4).map(c=>c[0].replace(' (BA)','')).join(', '))}${x.cities.length>4?'…':''}</div><ul>${x.offer.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>`).join('').replace(/&lt;b style=&quot;color:#c62828&quot;&gt;\(hiato\)&lt;\/b&gt;/g,'<b style="color:#c62828">(hiato)</b>');
+  const mx=sc.map(([tm,v,cs2])=>`<div class="lt" style="background:${tm[3]}">${esc(tm[1])}<br><small style="font-weight:500">${pct(v,vt,0)} dos votos das 20 cidades</small></div><div>${esc(EMBT[tm[1]]||tm[2])}<br><span class="muted" style="font-size:12px">${esc(cs2.slice(0,4).map(c=>c.replace(' (BA)','')).join(', '))}${cs2.length>4?'…':''}</span></div>`).join('');
+  const pc=top.map(([c,v])=>{const rs=rowsOf(c).filter(r=>EMB.some(e=>e[1].includes(r.n))).sort((a,b)=>b.v-a.v);if(!rs.length)return null;const r=rs[0],g=EMB.find(e=>e[1].includes(r.n)),tm=temasDe(c)[0];return [c,v,r,g,tm]}).filter(Boolean).slice(0,12);
+  const pt=pc.map(([c,v,r,g,tm])=>`<tr><td><b>${esc(c.replace(' (BA)',''))}</b></td><td class="n">${fmt(v)}</td><td><span class="foc" style="background:${g[2]}">${esc(cname(r.n))}</span> ${nf(r.p)}% do valor${r.pr!=null&&!isNaN(r.pr)?` · produtiv. ${nf(r.pr,0)}% BR`:''}</td><td>${esc(g[3][r.pr!=null&&r.pr<80?0:1])}${tm?` + ${esc((EMBT[tm[1]]||'').split(':')[0].split(',')[0])}`:''}</td></tr>`).join('');
+  return `<div class="card emb"><div class="embh"><div class="logo">E</div><div><h2>Embrapa Mandioca e Fruticultura · como pode atuar</h2><p class="muted" style="margin:0">Visão executiva para orientar emendas de ${esc(title(d.u))} com base tecnológica e entregas mensuráveis</p></div></div>
+  <p class="lead">${lead}</p>
+  <h3>Portfólio da Unidade presente na base eleitoral</h3>${tiles?`<div class="ecrops">${tiles}</div>`:'<p class="muted">As 20 cidades não têm produção relevante das culturas do portfólio; a atuação se daria por agricultura familiar, bioeconomia e políticas públicas.</p>'}
+  <div class="grid2"><div><h3>Lacuna × linha de atuação da Embrapa</h3><div class="mx">${mx}</div></div>
+  <div><h3>Processos agrícolas em que a Unidade atua</h3><div class="chips">${['Melhoramento genético','Manejo','Irrigação','Adubação e nutrição','Solos','Agricultura digital','Pós-colheita','Agroindústria','Agricultura familiar','Bioeconomia','Aproveitamento de resíduos','Políticas públicas'].map(x=>`<span class="chip g">${x}</span>`).join('')}</div>
+  <h3 style="margin-top:14px">Instrumentos para emendas</h3><div class="inst">
+   <div><b>Unidades de Referência Tecnológica</b>Vitrines de cultivares e sistemas de produção nos municípios-base</div>
+   <div><b>Mudas e manivas sadias</b>Viveiros, biofábricas e campos de multiplicação com material BRS</div>
+   <div><b>Capacitação e ATER</b>Formação de técnicos, agentes e agricultores; dias de campo</div>
+   <div><b>Irrigação e solos</b>Projetos-piloto de irrigação eficiente, análises de solo e planos de adubação</div>
+   <div><b>Agroindústria e bioeconomia</b>Casas de farinha, polpas, aproveitamento de manipueira e resíduos</div>
+   <div><b>Agricultura digital</b>Zoneamento, monitoramento e ferramentas digitais para produtores</div>
+   <div><b>Políticas públicas</b>Notas técnicas, ZARC, apoio a PAA/PNAE e programas estaduais</div></div></div></div>
+  ${pt?`<h3 style="margin-top:16px">Cidades prioritárias × pacote tecnológico sugerido</h3><div class="scroll"><table class="stack"><thead><tr><th>Município</th><th class="n">Votos</th><th>Cultura do portfólio</th><th>Pacote sugerido</th></tr></thead><tbody>${pt}</tbody></table></div>`:''}
+  <p class="muted" style="font-size:12px;margin-top:8px">Linhas de atuação descritas de forma geral a partir das áreas da Embrapa Mandioca e Fruticultura (Cruz das Almas, BA). Pacotes e cultivares citados como exemplos: confirme disponibilidade e adequação regional com a Unidade antes de formalizar emendas.</p></div>`;
+ }
  function cityView(c,fromDep){
   const x=C[c]; if(!x) return '<div class="card empty">Município não encontrado.</div>';
   const vv=Object.entries(V[c]||{}).sort((a,b)=>b[1]-a[1]), et=elTot(c), mx=vv.length?vv[0][1]:1;
@@ -420,7 +483,8 @@ load().then(({E,C,G,T,S})=>{
  const depOut=document.getElementById('depOut'), munOut=document.getElementById('munOut');
  function showDep(n,city){
   if(!n){depOut.innerHTML=depList();depOut.querySelectorAll('tr[data-n]').forEach(t=>t.onclick=()=>{sd.value=t.dataset.n;showDep(t.dataset.n)});return}
-  depOut.innerHTML=depView(n,city);
+  depOut.innerHTML=`<div class="ctl" style="margin:-4px 0 14px"><button type="button" class="btn backbtn" id="backDep">← Voltar à lista dos 39 deputados</button></div>`+depView(n,city);
+  document.getElementById('backDep').onclick=()=>{sd.value='';showDep('');window.scrollTo({top:0,behavior:'smooth'})};
   const go=c=>{showDep(n,c)};
   depOut.querySelectorAll('#depBars .r, #depOut tr[data-c]').forEach(r=>{r.onclick=()=>go(r.dataset.c);r.onkeydown=e=>{if(e.key==='Enter')go(r.dataset.c)}});
   depOut.querySelectorAll('#depMap path[data-c]').forEach(p=>p.onclick=()=>go(p.dataset.c));
